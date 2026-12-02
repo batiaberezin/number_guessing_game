@@ -1,45 +1,93 @@
 import random
 
-def generateRandomNumber(x: int, y: int) -> int:
-    return random.randint(x, y)
+class NumberGuessingGame:
+    def __init__(
+        self,
+        min_number: int,
+        max_number: int,
+        max_attempts: int,
+    ) -> None:
+        self.min_number = min_number
+        self.max_number = max_number
+        self.max_attempts = max_attempts
+        self.random_number = self.generate_random_number()
+        self.current_attempt = 0
 
-def getMaximumAttempts(attempts: int) -> str:
-    return attempts
+    def generate_random_number(self) -> int:
+        return random.randint(self.min_number, self.max_number)
 
-def isGuessCorrect(randomNumber: int, guess: int) -> bool:
-    return randomNumber == guess
+    def get_maximum_attempts(self) -> int:
+        return self.max_attempts
 
-def isNumberTooLow(randomNumber: int, guess: int) -> bool:
-    return randomNumber > guess
+    def is_guess_correct(self, guess: int) -> bool:
+        return self.random_number == guess
 
-def isGuessTooHigh(randomNumber: int, guess: int) -> bool:
-    return randomNumber < guess
+    def is_number_too_low(self, guess: int) -> bool:
+        return self.random_number > guess
 
-def isGuessValid(x: int, y: int, guess: int) -> bool:
-    return guess in range(x, y)
+    def is_guess_too_high(self, guess: int) -> bool:
+        return self.random_number < guess
 
-def isMoreAtemmptsLeft(currentAttempt: int, maxAttempts: int) -> bool:
-    return currentAttempt > maxAttempts
+    def is_guess_valid(self, guess: int) -> bool:
+        return self.min_number <= guess <= self.max_number
 
-def playGame(): 
-    pass
+    def is_more_attempts_left(self) -> bool:
+        return self.current_attempt < self.get_maximum_attempts()
 
-'''
-Number Guessing Game is a game in which the computer randomly selects a number between 1 and 100. The user must guess the number within a limited number of attempts. After each incorrect guess, the program provides a hint indicating whether the guess is too low or too high.
+    def display_rules(self) -> str:
+        """Return the welcome message and game rules."""
+        return """Welcome to the Number Guessing Game!
 
-In this game, randint() is used to generate a random number within the specified range.
-Winning Rules
-1. Computer generates a random number between 1 and 100.
-2. User has a maximum of 7 attempts to guess the number.
-3. User wins immediately if the guess matches the randomly generated number.
-4. If the guess is lower than the selected number, the program displays "Too Low" and the user should try a higher number.
-5. If the guess is higher than the selected number, the program displays "Too High" and the user should try a lower number.
+The computer randomly selects a number between 1 and 100. You must guess the number within 7 attempts. After each incorrect guess, the game will tell you whether your guess is too low or too high.
+
+Winning Rules:
+1. The computer generates a random number between 1 and 100.
+2. You have a maximum of 7 attempts to guess the number.
+3. You win immediately if your guess matches the randomly generated number.
+4. If your guess is lower than the selected number, the game displays "Too Low" and you should try a higher number.
+5. If your guess is higher than the selected number, the game displays "Too High" and you should try a lower number.
 6. Invalid input or numbers outside the range of 1 to 100 do not count as an attempt.
-7. If the user does not guess the number within 7 valid attempts, the game ends and reveals the correct number.
-'''
-def displayRules():
-    pass
+7. If you do not guess the number within 7 valid attempts, the game ends and reveals the correct number."""
+
+    def play_game(self) -> None:
+        print(self.display_rules())
+
+        while self.is_more_attempts_left():
+            try:
+                guess = int(input("\nEnter your guess: ").strip())
+            except ValueError:
+                print("Invalid input. Please enter a whole number.")
+                continue
+
+            if not self.is_guess_valid(guess):
+                print("Invalid guess. Please enter a number between 1 and 100.")
+                continue
+
+            self.current_attempt += 1
+
+            if self.is_guess_correct(guess):
+                print(
+                    f"Congratulations! You guessed the number in "
+                    f"{self.current_attempt} attempt(s)."
+                )
+                return
+
+            if self.is_number_too_low(guess):
+                print("Too Low")
+            elif self.is_guess_too_high(guess):
+                print("Too High")
+
+        print(f"\nNo attempts left. The correct number was {self.random_number}.")
 
 
-def main():
-    pass
+def main() -> None:
+    min_number = 1
+    max_number = 100
+    max_attempts = 7
+
+    game = NumberGuessingGame(min_number, max_number, max_attempts)
+    game.play_game()
+
+
+if __name__ == "__main__":
+    main()
